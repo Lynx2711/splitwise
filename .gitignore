@@ -1,0 +1,30 @@
+# Virtual environments
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Environment / secrets
+.env
+
+# Database (local SQLite fallback, if any)
+db.sqlite3
+
+# IDE / editor
+.vscode/
+.idea/
+
+# Frontend (future)
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Antigravity config (private, not a deliverable)
+.antigravity-rules
+.gemini/
