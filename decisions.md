@@ -105,6 +105,19 @@ Decision: Drop the ExchangeRate table. Schema is now 10 tables.
 
 Why: Decision #6 already stores the exchange rate as a snapshot on each Expense (exchange_rate_to_inr). A separate rate-lookup table only earns its place if multiple features need historical rate data beyond that per-expense snapshot — nothing in the current requirements does. Removing it simplifies the schema from 11 to 10 tables without dropping any functionality. Each remaining table directly maps to a specific requirement.
 
-Open decisions (to be resolved before/during implementation)
+14. Currency table uses a natural primary key (exception to decision #8)
 
-Day-by-day build sequence for the 3-day timeline.
+Options considered: UUID primary key (consistent with all other tables), versus the ISO 4217 currency code (e.g. "INR", "USD") as the primary key.
+
+Decision: Currency.code (CharField, max_length=3) is the primary key. This is the only table that does not use a UUID.
+
+Why: Currency is a small, static lookup table (2–3 rows in this project) that is never exposed as an API resource. Its primary key is referenced in foreign keys on Expense, where "INR" and "USD" are far more readable than UUIDs — in admin displays, raw SQL during the live demo, and migration files. The UUID rationale (preventing enumeration and ID guessing on API resources) does not apply to a table whose entire contents are public ISO standards.
+
+15. The _paise suffix convention for monetary integer fields
+
+Options considered: Name all monetary fields generically (e.g. amount, total), versus using an explicit _paise suffix.
+
+Decision: Every IntegerField that stores money is suffixed with _paise (e.g. original_amount_paise, total_inr_paise, amount_paise). The suffix means "integer count of the smallest currency unit" — paise for INR, cents for USD — not literally Indian paise in every case.
+
+Why: The suffix serves as a built-in type annotation at the schema level. Any developer reading the code (or an evaluator pointing at a random line) can immediately tell that total_inr_paise = 158900 means ₹1,589.00, not ₹158,900. It makes the division-by-100 display conversion self-documenting and prevents the most common misreading of integer-money fields. The slight misnomer for non-INR currencies (USD cents called "_paise") is acceptable because all balance arithmetic happens in INR paise anyway (decision #6) — the original currency amount is stored and displayed but never used in calculations.
+
